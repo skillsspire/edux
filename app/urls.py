@@ -32,6 +32,7 @@ urlpatterns = [
     path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy"),
     path("contact/", views.contact, name="contact"),
     path("pricing/", TemplateView.as_view(template_name="pricing.html"), name="pricing"),
+    path("codequest-scratch/", TemplateView.as_view(template_name="codequest_scratch.html"), name="codequest_scratch"),
     
     # 3️⃣ КАТАЛОГ
     path("catalog/", views.catalog, name="catalog"),
