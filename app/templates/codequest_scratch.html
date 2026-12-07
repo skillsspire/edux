@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest Scratch — Мир 1: Движение и координаты</title>
+<style>
+:root{
+  --bg:#090d1a; --panel:#12182b; --panel2:#18213a; --text:#f5f7ff; --muted:#9aa7c7;
+  --purple:#7c5cff; --blue:#3a8dff; --cyan:#38d5ff; --green:#32d296; --yellow:#ffd166; --red:#ff5d73;
+  --border:#263251; --shadow:0 12px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:
+radial-gradient(circle at 20% 10%,rgba(124,92,255,.22),transparent 30%),
+radial-gradient(circle at 80% 0%,rgba(58,141,255,.18),transparent 25%),var(--bg);color:var(--text)}
+button{font:inherit}
+.wrap{max-width:1180px;margin:auto;padding:18px}
+.top{position:sticky;top:0;z-index:20;background:rgba(9,13,26,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.topin{max-width:1180px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand{font-weight:900;font-size:22px;letter-spacing:.2px}.brand span{color:var(--cyan)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:var(--panel2);border:1px solid var(--border);padding:8px 12px;border-radius:999px;font-weight:800}
+.hero{display:grid;grid-template-columns:1.4fr .9fr;gap:16px;margin:14px 0 20px}
+.card{background:linear-gradient(180deg,rgba(24,33,58,.95),rgba(18,24,43,.95));border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow)}
+.hero .card{padding:22px}.tag{display:inline-flex;padding:7px 11px;border-radius:999px;background:rgba(56,213,255,.12);color:var(--cyan);font-weight:800}
+h1{font-size:38px;line-height:1.05;margin:12px 0}.sub{color:var(--muted);font-size:16px;line-height:1.5}
+.worlds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.world{padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--border);min-height:100px}
+.world.locked{opacity:.5}.world b{display:block;margin-bottom:6px}.world small{color:var(--muted)}
+.levels-title{display:flex;justify-content:space-between;align-items:end;margin:24px 0 10px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.level{position:relative;padding:14px;border-radius:18px;min-height:130px;background:var(--panel);border:1px solid var(--border);cursor:pointer;transition:.2s}
+.level:hover{transform:translateY(-3px);border-color:#41517b}.level.lock{opacity:.35;cursor:not-allowed}.level.done{outline:1px solid rgba(50,210,150,.5)}
+.lnum{font-weight:900;font-size:22px}.type{position:absolute;right:10px;top:10px;font-size:12px;font-weight:900;padding:5px 8px;border-radius:999px}
+.tA{background:rgba(58,141,255,.16);color:#7eb5ff}.tB{background:rgba(255,93,115,.16);color:#ff8798}.tC{background:rgba(124,92,255,.16);color:#aa96ff}.tD{background:rgba(50,210,150,.16);color:#63e1b2}.tBoss{background:rgba(255,209,102,.16);color:#ffe08e}
+.ltitle{font-weight:800;margin:12px 0 6px}.stars{letter-spacing:2px;color:var(--yellow);font-size:18px}.mutedstars{opacity:.2}
+.modal{position:fixed;inset:0;background:rgba(3,6,15,.78);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+.modal.show{display:flex}.dialog{max-width:1080px;width:100%;max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:5}
+.close{border:0;background:var(--panel2);color:var(--text);width:40px;height:40px;border-radius:12px;cursor:pointer}
+.content{padding:20px}.qtitle{font-size:26px;font-weight:900;margin-bottom:6px}.desc{color:var(--muted);margin-bottom:16px}
+.code{background:#0d1425;border:1px solid #263251;padding:14px;border-radius:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+.block{display:inline-block;margin:4px 2px;padding:8px 12px;border-radius:10px;background:#2776e8;color:white;font-weight:800}
+.block.ctrl{background:#f59e0b}.block.event{background:#f0b90b;color:#2a1d00}.block.look{background:#8b5cf6}.block.bad{outline:2px solid var(--red)}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.opt{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:14px;border-radius:14px;text-align:left;cursor:pointer;font-weight:800}.opt:hover{border-color:var(--blue)}
+.editor{display:grid;grid-template-columns:220px 1fr 360px;gap:14px}
+.palette,.workspace,.stagebox{background:#0f1526;border:1px solid var(--border);border-radius:18px;padding:14px}
+.palette h3,.workspace h3,.stagebox h3{margin:0 0 10px}.palbtn{width:100%;margin:5px 0;padding:10px;border:0;border-radius:10px;color:white;background:#2776e8;font-weight:800;cursor:pointer}
+.palbtn.orange{background:#f59e0b;color:#1d1400}.palbtn.yellow{background:#eab308;color:#2a2100}.palbtn.green{background:#1aaa75}
+.program{min-height:180px;border:1px dashed #3b496d;border-radius:12px;padding:10px}.progblock{padding:9px 10px;margin:7px 0;border-radius:10px;background:#2776e8;font-weight:800;cursor:pointer}
+.progblock.orange{background:#f59e0b;color:#211400}.progblock.yellow{background:#eab308;color:#2b2200}.progblock.green{background:#1aaa75}.progblock:hover{filter:brightness(1.1)}
+.scene{position:relative;width:100%;aspect-ratio:4/3;background:
+linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),
+linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px),#101a33;
+background-size:10% 10%;border-radius:14px;overflow:hidden;border:1px solid #2b395c}
+.sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;transition:.25s}
+.point{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 5px rgba(255,209,102,.13)}
+.coords{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;padding:11px 16px;border-radius:12px;font-weight:900;cursor:pointer}.run{background:var(--green);color:#052018}.clear{background:var(--panel2);color:var(--text)}.hint{background:var(--yellow);color:#2b2100}.danger{background:var(--red);color:white}
+.feedback{margin-top:14px;padding:12px;border-radius:12px;display:none}.feedback.show{display:block}.good{background:rgba(50,210,150,.12);border:1px solid rgba(50,210,150,.35)}.badf{background:rgba(255,93,115,.12);border:1px solid rgba(255,93,115,.35)}
+.win{display:none;text-align:center;padding:20px;background:rgba(50,210,150,.08);border:1px solid rgba(50,210,150,.25);border-radius:18px;margin-top:16px}.win.show{display:block}.win .big{font-size:46px}.win h2{margin:8px 0}
+.footer{margin:30px 0 10px;text-align:center}.reset{color:#aeb8d4;background:none;border:0;text-decoration:underline;cursor:pointer}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.worlds{grid-template-columns:repeat(2,1fr)}.levels{grid-template-columns:repeat(3,1fr)}.editor{grid-template-columns:1fr}.stagebox{order:-1}}
+@media(max-width:600px){h1{font-size:30px}.levels{grid-template-columns:repeat(2,1fr)}.options{grid-template-columns:1fr}.topin{align-items:flex-start}.stats{justify-content:flex-end}.dialog{border-radius:18px}.content{padding:14px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin"><div class="brand">CodeQuest <span>Scratch</span></div><div class="stats"><div class="pill" id="progressPill">🚩 0/15</div><div class="pill" id="starsPill">⭐ 0/45</div></div></div></div>
+<div class="wrap">
+<section class="hero">
+<div class="card"><span class="tag">Мир 1 открыт</span><h1>Движение и координаты</h1><p class="sub">Читай код, исправляй баги, собирай программы и управляй спрайтом как настоящий разработчик.</p></div>
+<div class="card"><b>Сегодняшняя цель</b><p class="sub">Пройти как можно больше миссий и заработать ⭐⭐⭐ за оптимальный код.</p></div>
+</section>
+<div class="worlds" id="worlds"></div>
+<div class="levels-title"><div><h2 style="margin:0">Миссии мира 1</h2><div class="sub">A — понять · B — исправить · C — собрать · D — запрограммировать</div></div></div>
+<div class="levels" id="levels"></div>
+<div class="footer"><button class="reset" onclick="resetAll()">Сбросить прогресс</button></div>
+</div>
+
+<div class="modal" id="modal"><div class="dialog"><div class="dhead"><div><b id="modalWorld">Мир 1 · Движение</b><div class="sub" id="modalType"></div></div><button class="close" onclick="closeModal()">✕</button></div><div class="content" id="modalContent"></div></div></div>
+
+<script>
+const TYPES={A:'A · Понимаю код',B:'B · Исправляю код',C:'C · Собираю код',D:'D · Программирую сам',Boss:'Boss Level'};
+const levels=[
+{id:1,t:'A',title:'30 шагов',kind:'mc',q:'Сколько шагов пройдёт спрайт?',code:['идти 10 шагов','идти 10 шагов','идти 10 шагов'],opts:['10','20','30','40'],ans:2,hint:'Сложи все три одинаковые команды.'},
+{id:2,t:'A',title:'Координата X',kind:'mc',q:'Старт x = 0. Выполняется команда «изменить x на 50». Чему станет равен x?',opts:['-50','0','50','100'],ans:2,hint:'Изменить x на 50 значит прибавить 50.'},
+{id:3,t:'A',title:'Координата Y',kind:'mc',q:'Старт y = -40. Затем «изменить y на 70». Новое значение y?',opts:['-110','30','70','110'],ans:1,hint:'-40 + 70 = ?'},
+{id:4,t:'A',title:'Какую фигуру рисует код?',kind:'mc',q:'Повторить 4 раза: идти 50 шагов, повернуть вправо на 90°. Какая траектория?',code:['повторить 4 раза','  идти 50 шагов','  повернуть ↻ на 90°'],opts:['Линия','Треугольник','Квадрат','Круг'],ans:2,hint:'4 одинаковые стороны и 4 прямых угла.'},
+{id:5,t:'B',title:'Баг: движение вправо',kind:'mc',q:'При нажатии → спрайт идёт влево. Что исправить?',code:['когда клавиша → нажата','изменить x на -10'],opts:['x на 10','y на 10','x на -20','повернуть на 10°'],ans:0,hint:'Вправо по x — положительное направление.'},
+{id:6,t:'B',title:'Баг: движение вверх',kind:'mc',q:'При нажатии ↑ используется «изменить x на 10». Какая команда нужна?',opts:['изменить x на -10','изменить y на 10','изменить y на -10','идти 10 шагов'],ans:1,hint:'Вверх меняется ось y, и значение растёт.'},
+{id:7,t:'C',title:'До точки (100,50)',kind:'build',goal:{x:100,y:50},need:['x+','x+','y+'],blocks:['x+','x-','y+','y-'],hint:'Сначала два раза увеличь x, потом увеличь y.'},
+{id:8,t:'C',title:'Квадрат через цикл',kind:'square',hint:'Лучший вариант использует repeat, move и turn.'},
+{id:9,t:'A',title:'Направление',kind:'mc',q:'Стартовое направление 90°. Повернуть вправо на 45°, затем ещё на 45°. Итог?',opts:['0°','90°','180°','270°'],ans:2,hint:'90 + 45 + 45.'},
+{id:10,t:'B',title:'Вернуться в центр',kind:'mc',q:'Спрайт должен вернуться в центр. Сейчас стоит «перейти в x:100 y:0». Что нужно?',opts:['x:0 y:0','x:100 y:100','x:-100 y:0','x:0 y:100'],ans:0,hint:'Центр сцены Scratch — координаты 0,0.'},
+{id:11,t:'C',title:'Патруль',kind:'patrol',hint:'Нужно бесконечно повторять движение вправо и влево.'},
+{id:12,t:'D',title:'Телепорт по пробелу',kind:'teleport',hint:'Нужны событие клавиши и команда перехода в случайную позицию.'},
+{id:13,t:'D',title:'Отскок от края',kind:'bounce',hint:'Нужны флаг → forever → move → bounce.'},
+{id:14,t:'D',title:'Управление стрелками',kind:'controls',hint:'Вправо/влево меняют x, вверх/вниз — y.'},
+{id:15,t:'Boss',title:'Космический курьер',kind:'boss',hint:'Маршрут должен пройти A → B → C → база и обязательно использовать хотя бы один цикл.'}
+];
+const worlds=['Движение и координаты','Внешний вид','События','Циклы','Условия','Переменные','Операторы','Сенсоры','Сообщения','Клоны','Свои блоки','Списки','Pen','Music & Sound','Video Sensing','Финальный проект'];
+let progress=JSON.parse(localStorage.getItem('cqs-progress-v1')||'{}'), usedHint=false, wrong=0, program=[], cur=null;
+function save(){localStorage.setItem('cqs-progress-v1',JSON.stringify(progress));render()}
+function starsOf(id){return progress[id]||0}
+function unlocked(id){return id===1||starsOf(id-1)>0}
+function render(){
+document.getElementById('worlds').innerHTML=worlds.map((w,i)=>`<div class="world ${i?'locked':''}"><b>${i?'🔒':'🟣'} ${i+1}. ${w}</b><small>${i?'Скоро':'15 миссий открыто'}</small></div>`).join('');
+let done=0,stars=0; levels.forEach(l=>{let s=starsOf(l.id);if(s)done++;stars+=s});
+document.getElementById('progressPill').textContent=`🚩 ${done}/15`;document.getElementById('starsPill').textContent=`⭐ ${stars}/45`;
+document.getElementById('levels').innerHTML=levels.map(l=>{let s=starsOf(l.id),lock=!unlocked(l.id);return `<div class="level ${lock?'lock':''} ${s?'done':''}" onclick="${lock?'':'openLevel('+l.id+')'}"><div class="lnum">${lock?'🔒':l.id}</div><span class="type t${l.t}">${l.t}</span><div class="ltitle">${l.title}</div><div class="stars">${s?'⭐'.repeat(s)+'<span class="mutedstars">'+'⭐'.repeat(3-s)+'</span>':'<span class="mutedstars">⭐⭐⭐</span>'}</div></div>`}).join('');
+}
+function blockClass(txt){if(txt.includes('повтор')||txt.includes('всегда'))return'ctrl';if(txt.includes('когда'))return'event';return''}
+function codeHTML(code){return `<div class="code">${code.map(x=>`<div><span class="block ${blockClass(x)}">${x}</span></div>`).join('')}</div>`}
+function openLevel(id){cur=levels.find(x=>x.id===id);usedHint=false;wrong=0;program=[];document.getElementById('modalType').textContent=TYPES[cur.t];document.getElementById('modal').classList.add('show');buildLevel()}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function hint(){usedHint=true;document.getElementById('feedback').className='feedback show good';document.getElementById('feedback').textContent='💡 '+cur.hint}
+function finish(base=3){let s=Math.max(1,base-(usedHint?1:0)-(wrong>1?1:0));progress[cur.id]=Math.max(progress[cur.id]||0,s);save();document.getElementById('win').classList.add('show');document.getElementById('winStars').textContent='⭐'.repeat(s)+'☆'.repeat(3-s)}
+function pick(i){if(i===cur.ans){finish(wrong?2:3)}else{wrong++;let f=document.getElementById('feedback');f.className='feedback show badf';f.textContent='❌ Не совсем. Попробуй ещё.'}}
+function standardButtons(){return `<div class="actions"><button class="btn hint" onclick="hint()">💡 Подсказка</button></div><div id="feedback" class="feedback"></div><div id="win" class="win"><div class="big" id="winStars"></div><h2>Уровень пройден!</h2><button class="btn run" onclick="nextLevel()">Следующий уровень →</button></div>`}
+function nextLevel(){closeModal();if(cur.id<15&&unlocked(cur.id+1))openLevel(cur.id+1)}
+function buildLevel(){
+let c=document.getElementById('modalContent');let head=`<div class="qtitle">${cur.id}. ${cur.title}</div>`;
+if(cur.kind==='mc'){c.innerHTML=head+`<div class="desc">${cur.q}</div>${cur.code?codeHTML(cur.code):''}<div class="options">${cur.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`+standardButtons();return}
+c.innerHTML=head+`<div class="editor"><div class="palette"><h3>Палитра</h3><div id="palette"></div></div><div class="workspace"><h3>Программа</h3><div class="program" id="program"></div><div class="actions"><button class="btn run" onclick="runProgram()">▶ Запустить</button><button class="btn clear" onclick="program=[];drawProgram()">Очистить</button><button class="btn hint" onclick="hint()">💡 Подсказка</button></div><div id="feedback" class="feedback"></div></div><div class="stagebox"><h3>Сцена</h3><div class="scene" id="scene"><div class="sprite" id="sprite">🚀</div></div><div class="coords"><span id="xy">x: 0 · y: 0</span><span id="dir">направление: 90°</span></div></div></div><div id="win" class="win"><div class="big" id="winStars"></div><h2>Уровень пройден!</h2><button class="btn run" onclick="nextLevel()">Следующий уровень →</button></div>`;
+setupEditor();
+}
+const defs={
+'x+':['изменить x на 50',''], 'x-':['изменить x на -50',''], 'y+':['изменить y на 50',''], 'y-':['изменить y на -50',''],
+'repeat':['повторить 4 раза','orange'],'move':['идти 50 шагов',''],'turn':['повернуть ↻ на 90°',''],
+'forever':['повторять всегда','orange'],'right50':['изменить x на 50',''],'left50':['изменить x на -50',''],
+'space':['когда клавиша пробел нажата','yellow'],'random':['перейти в случайное положение','green'],
+'flag':['когда ⚑ нажат','yellow'],'move10':['идти 10 шагов',''],'bounce':['если касается края — оттолкнуться','green'],
+'keyR':['когда клавиша → нажата','yellow'],'keyL':['когда клавиша ← нажата','yellow'],'keyU':['когда клавиша ↑ нажата','yellow'],'keyD':['когда клавиша ↓ нажата','yellow'],
+'xr':['изменить x на 10',''],'xl':['изменить x на -10',''],'yu':['изменить y на 10',''],'yd':['изменить y на -10',''],
+'gotoA':['перейти к точке A','green'],'gotoB':['перейти к точке B','green'],'gotoC':['перейти к точке C','green'],'base':['вернуться на базу','green']
+};
+function setupEditor(){
+let keys=[];
+if(cur.kind==='build')keys=cur.blocks;
+if(cur.kind==='square')keys=['repeat','move','turn'];
+if(cur.kind==='patrol')keys=['flag','forever','right50','left50'];
+if(cur.kind==='teleport')keys=['space','random','flag','move10'];
+if(cur.kind==='bounce')keys=['flag','forever','move10','bounce'];
+if(cur.kind==='controls')keys=['keyR','keyL','keyU','keyD','xr','xl','yu','yd'];
+if(cur.kind==='boss')keys=['flag','repeat','gotoA','gotoB','gotoC','base'];
+document.getElementById('palette').innerHTML=keys.map(k=>`<button class="palbtn ${defs[k][1]}" onclick="addBlock('${k}')">${defs[k][0]}</button>`).join('');
+if(cur.kind==='boss'){let s=document.getElementById('scene');s.innerHTML='<div class="sprite" id="sprite">🚀</div><div class="point" style="left:20%;top:20%" title="A"></div><div class="point" style="left:72%;top:18%" title="B"></div><div class="point" style="left:74%;top:72%" title="C"></div><div class="point" style="left:16%;top:72%;background:#32d296" title="База"></div>'}
+drawProgram()
+}
+function addBlock(k){program.push(k);drawProgram()}
+function drawProgram(){let p=document.getElementById('program');if(!p)return;p.innerHTML=program.length?program.map((k,i)=>`<div class="progblock ${defs[k][1]}" onclick="program.splice(${i},1);drawProgram()">${defs[k][0]}</div>`).join(''):'<div class="sub">Добавь блоки из палитры</div>'}
+function feedback(ok,msg,stars=3){let f=document.getElementById('feedback');f.className='feedback show '+(ok?'good':'badf');f.textContent=(ok?'✅ ':'❌ ')+msg;if(ok)finish(stars);else wrong++}
+function runProgram(){
+if(cur.kind==='build'){let ok=JSON.stringify(program)===JSON.stringify(cur.need);feedback(ok,ok?'Спрайт дошёл до нужной точки.':'Координаты не совпали. Проверь x и y.',ok?3:1);if(ok)animateXY(100,50);return}
+if(cur.kind==='square'){let cycle=program.includes('repeat')&&program.includes('move')&&program.includes('turn');let long=program.filter(x=>x==='move').length>=4&&program.filter(x=>x==='turn').length>=4;if(cycle)feedback(true,'Квадрат собран компактно с циклом.',3);else if(long)feedback(true,'Работает, но код можно сократить циклом.',2);else feedback(false,'Пока не получается квадрат.');return}
+if(cur.kind==='patrol'){let ok=['flag','forever','right50','left50'].every(x=>program.includes(x));feedback(ok,ok?'Патруль работает бесконечно.':'Нужны старт, forever и движение в обе стороны.');return}
+if(cur.kind==='teleport'){let ok=program.includes('space')&&program.includes('random')&&program.indexOf('space')<program.indexOf('random');feedback(ok,ok?'Телепорт запускается пробелом.':'Нужно событие пробела, затем случайная позиция.');if(ok)animateXY(Math.floor(Math.random()*300-150),Math.floor(Math.random()*200-100));return}
+if(cur.kind==='bounce'){let ok=['flag','forever','move10','bounce'].every(x=>program.includes(x));feedback(ok,ok?'Спрайт движется и отталкивается от края.':'Проверь наличие flag, forever, move и bounce.');return}
+if(cur.kind==='controls'){let ok=['keyR','keyL','keyU','keyD','xr','xl','yu','yd'].every(x=>program.includes(x));feedback(ok,ok?'Все четыре направления запрограммированы.':'Нужны 4 события клавиш и 4 изменения x/y.');return}
+if(cur.kind==='boss'){let order=['gotoA','gotoB','gotoC','base'];let pos=order.map(x=>program.indexOf(x));let ordered=pos.every((v,i)=>v>=0&&(i===0||v>pos[i-1]));let cyc=program.includes('repeat');let ok=ordered&&cyc;if(ok)feedback(true,'Все точки посещены по порядку, база достигнута, цикл использован.',program.length<=6?3:2);else feedback(false,'Проверь порядок A → B → C → база и обязательный цикл.');return}
+}
+function animateXY(x,y){let sp=document.getElementById('sprite');if(!sp)return;let left=50+x/4.8, top=50-y/3.6;sp.style.left=Math.max(5,Math.min(95,left))+'%';sp.style.top=Math.max(5,Math.min(95,top))+'%';document.getElementById('xy').textContent=`x: ${x} · y: ${y}`}
+function resetAll(){if(confirm('Сбросить весь прогресс CodeQuest Scratch?')){progress={};save()}}
+document.addEventListener('keydown',e=>{if(cur?.kind==='controls'&&document.getElementById('modal').classList.contains('show')){let sp=document.getElementById('sprite');if(!sp)return;let xy=document.getElementById('xy').textContent.match(/-?\d+/g).map(Number);let [x,y]=xy;if(e.key==='ArrowRight')x+=10;if(e.key==='ArrowLeft')x-=10;if(e.key==='ArrowUp')y+=10;if(e.key==='ArrowDown')y-=10;animateXY(x,y)}})
+render();
+</script>
+</body>
+</html>
